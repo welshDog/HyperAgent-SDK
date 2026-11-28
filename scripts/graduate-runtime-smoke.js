@@ -38,13 +38,19 @@ async function waitForHealth(url, check) {
   const deadline = Date.now() + 150_000
   let lastError
   while (Date.now() < deadline) {
+    // Not AbortSignal.timeout(): its timer is unref'd, so a fetch that never
+    // settles lets Node drain the event loop and exit 0 mid-test.
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 5000)
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(5000) })
+      const response = await fetch(url, { signal: controller.signal })
       const body = await response.json()
       if (response.ok && check(body)) return body
       lastError = new Error(`${url}: HTTP ${response.status} ${JSON.stringify(body)}`)
     } catch (error) {
       lastError = error
+    } finally {
+      clearTimeout(timer)
     }
     await new Promise((resolve) => setTimeout(resolve, 2000))
   }
@@ -114,6 +120,8 @@ async function writeDenoAgent(root, port) {
 }
 
 async function main() {
+  // Fail by default: only a run that reaches the success summary may exit 0.
+  process.exitCode = 1
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'hyperagent-runtime-smoke-'))
   const outDir = path.join(root, 'bundle')
   const project = `ha-smoke-${path.basename(root).replace(/[^a-z0-9]/gi, '').toLowerCase()}`
@@ -152,6 +160,7 @@ async function main() {
       denoContainerHealthAndRedisPing: deno,
       containerHealthchecks: 'both agents healthy',
     }, null, 2))
+    process.exitCode = 0
   } catch (error) {
     console.error(error.stdout || '')
     console.error(error.stderr || '')
