@@ -7,6 +7,7 @@ const { execFileSync } = require('node:child_process');
 const fs   = require('node:fs');
 const os   = require('node:os');
 const path = require('node:path');
+const http = require('node:http');
 
 const { validateAgent } = require('../cli/validate');
 
@@ -58,6 +59,30 @@ describe('init — template scaffolding', () => {
     assert.equal(pkg.name, 'my-ts-bot');
 
     fs.rmSync(work, { recursive: true, force: true });
+  });
+
+  test('MCP starter health endpoint returns healthy JSON', async () => {
+    const { startHealthServer } = require('../templates/mcp-starter/index.js');
+    const server = startHealthServer(0);
+    try {
+      await new Promise((resolve, reject) => {
+        server.once('listening', resolve);
+        server.once('error', reject);
+      });
+      const { port } = server.address();
+      const body = await new Promise((resolve, reject) => {
+        http.get(`http://127.0.0.1:${port}/health`, (response) => {
+          let data = '';
+          response.setEncoding('utf8');
+          response.on('data', (chunk) => { data += chunk; });
+          response.on('end', () => resolve({ status: response.statusCode, body: JSON.parse(data) }));
+        }).on('error', reject);
+      });
+      assert.equal(body.status, 200);
+      assert.deepEqual(body.body, { ok: true, status: 'healthy' });
+    } finally {
+      await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    }
   });
 
   test('scaffolds mcp template with port 3200 + mcp_compatible', () => {
