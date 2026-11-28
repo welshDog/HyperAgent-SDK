@@ -4,6 +4,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  merge_group:
+    types: [checks_requested]
 
 jobs:
   test:
@@ -13,7 +15,40 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: npm
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Run tests
         run: npm test
+      - name: Validate templates
+        run: npm run test:templates && npm run test:strict
+
+  docker-smoke:
+    name: Docker graduate bundle smoke tests
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - uses: docker/setup-buildx-action@v3
+      - name: Install dependencies
+        run: npm ci
+      - name: Build generated Python and Deno images and exercise backends
+        run: npm run test:graduate-smoke
+
+  required-ci:
+    name: Required CI
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [test, docker-smoke]
+    steps:
+      - name: Require unit and Docker smoke jobs
+        env:
+          TEST_RESULT: ${{ needs.test.result }}
+          DOCKER_SMOKE_RESULT: ${{ needs.docker-smoke.result }}
+        run: |
+          test "$TEST_RESULT" = success
+          test "$DOCKER_SMOKE_RESULT" = success
