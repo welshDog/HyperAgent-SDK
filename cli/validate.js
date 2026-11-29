@@ -30,6 +30,7 @@ const HINTS = {
   '/runtime': "must be one of: python | node | deno",
   '/mcp_compatible': "must be a boolean (true/false)",
   '/port': "must be an integer in range 3100-3999 (writing/code/data/discord/automation)",
+  '/mcp_transport': "must be one of: http | stdio",
   '/memory': "must be one of: none | redis | postgres",
   '/course_level': "must be an integer 1-5 (1=HyperNewbie, 5=BROski Elite)",
   '/web3/chain': "must be one of: base | base-sepolia | ethereum | ethereum-sepolia",
@@ -60,7 +61,7 @@ function humanError(err) {
 
   // mcp_compatible:true but no port
   if (err.keyword === 'if' || (err.schemaPath && err.schemaPath.includes('then/required'))) {
-    return `port is required when mcp_compatible:true (use 3100-3999)`;
+    return `port is required when mcp_compatible:true (use 3100-3999), or set mcp_transport to 'stdio'`;
   }
 
   // Additional properties not allowed
@@ -128,7 +129,7 @@ function strictChecks(agentDir, manifest, seenPorts) {
   }
 
   // 4. MCP port conflict detection (shared seenPorts Map across agents)
-  if (manifest.mcp_compatible && manifest.port) {
+  if (manifest.mcp_compatible && manifest.mcp_transport !== 'stdio' && manifest.port) {
     if (seenPorts.has(manifest.port)) {
       issues.push({
         level: 'error',
@@ -191,7 +192,8 @@ function validateAgent(agentDir, { strict = false, seenPorts = new Map() } = {})
   }
 
   const tools  = manifest.tools?.length || 0;
-  const mcpStr = manifest.mcp_compatible ? `${GREEN}mcp: ✓${RESET}` : `${DIM}mcp: ✗${RESET}`;
+  const stdio  = manifest.mcp_transport === 'stdio' ? ' (stdio)' : '';
+  const mcpStr = manifest.mcp_compatible ? `${GREEN}mcp: ✓${stdio}${RESET}` : `${DIM}mcp: ✗${RESET}`;
   const memStr = manifest.memory && manifest.memory !== 'none'
     ? ` ${CYAN}mem: ${manifest.memory}${RESET}`
     : '';

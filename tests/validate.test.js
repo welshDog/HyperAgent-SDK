@@ -128,6 +128,27 @@ describe('validateAgent — schema validation', () => {
     assert.equal(result.passed, false);
   });
 
+  test('passes for a stdio MCP agent with no port', () => {
+    const dir = makeTempAgent({ ...VALID_MANIFEST, mcp_compatible: true, mcp_transport: 'stdio' });
+    const result = validateAgent(dir);
+    rmTemp(dir);
+    assert.equal(result.passed, true);
+  });
+
+  test('fails when transport is http and port is missing', () => {
+    const dir = makeTempAgent({ ...VALID_MANIFEST, mcp_compatible: true, mcp_transport: 'http' });
+    const result = validateAgent(dir);
+    rmTemp(dir);
+    assert.equal(result.passed, false);
+  });
+
+  test('fails for an unknown mcp_transport', () => {
+    const dir = makeTempAgent({ ...VALID_MANIFEST, mcp_compatible: true, port: 3200, mcp_transport: 'pigeon' });
+    const result = validateAgent(dir);
+    rmTemp(dir);
+    assert.equal(result.passed, false);
+  });
+
   test('fails when port is out of 3100-3999 range', () => {
     const manifest = { ...VALID_MANIFEST, mcp_compatible: true, port: 9999 };
     const dir      = makeTempAgent(manifest);

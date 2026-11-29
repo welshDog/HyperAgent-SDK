@@ -93,15 +93,17 @@ export interface HyperAgentManifest {
   tools: [AgentTool, ...AgentTool[]];
   /**
    * Whether the agent implements the MCP protocol.
-   * When `true`, `port` is required.
+   * When `true`, `port` is required unless `mcp_transport` is "stdio".
    */
   mcp_compatible: boolean;
+  /** How MCP clients reach the agent (spec v0.5.0+). Defaults to "http". */
+  mcp_transport?: 'http' | 'stdio';
   /** Memory backend. Defaults to "none". */
   memory?: AgentMemory;
   /** Environment variable names the agent expects at runtime. */
   env_vars?: string[];
   /**
-   * MCP port. Required when `mcp_compatible` is true.
+   * MCP port. Required when `mcp_compatible` is true, except for stdio agents.
    * Range 3100–3999 per HyperAgent port convention:
    * 3100-3199 writing, 3200-3299 code, 3300-3399 data,
    * 3400-3499 discord, 3500-3599 automation.

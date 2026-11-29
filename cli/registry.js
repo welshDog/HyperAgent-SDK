@@ -211,7 +211,7 @@ function buildRegistry(args) {
     const badges = computeBadges(manifest, verified);
 
     // Port conflict tracking
-    if (manifest.mcp_compatible && manifest.port) {
+    if (manifest.mcp_compatible && manifest.mcp_transport !== 'stdio' && manifest.port) {
       if (seenPorts.has(manifest.port)) {
         console.log(`  ${YELLOW}⚠ ${manifest.name} — port ${manifest.port} conflict with '${seenPorts.get(manifest.port)}'${RESET}`);
       } else {
@@ -232,7 +232,8 @@ function buildRegistry(args) {
       badges,
       course_level:  manifest.course_level  || null,
       mcp_compatible: manifest.mcp_compatible,
-      port:          manifest.port          || null,
+      mcp_transport: manifest.mcp_compatible ? manifest.mcp_transport || 'http' : null,
+      port:          manifest.mcp_transport === 'stdio' ? null : manifest.port || null,
       memory:        manifest.memory        || 'none',
       env_vars:      manifest.env_vars      || [],
       health_check:  manifest.health_check  || null,
@@ -263,7 +264,7 @@ function buildRegistry(args) {
 function _strictPassesForRegistry(agentDir, manifest, seenPorts) {
   const ep = path.join(agentDir, manifest.entrypoint);
   if (!fs.existsSync(ep)) return false;
-  if (manifest.mcp_compatible && manifest.port && seenPorts.has(manifest.port)) return false;
+  if (manifest.mcp_compatible && manifest.mcp_transport !== 'stdio' && manifest.port && seenPorts.has(manifest.port)) return false;
   return true;
 }
 
@@ -319,7 +320,7 @@ function searchRegistry(args) {
     const levelStr = a.course_level
       ? ` ${DIM}L${a.course_level} ${LEVEL_LABELS[a.course_level] || ''}${RESET}`
       : '';
-    const portStr  = a.port ? ` ${DIM}:${a.port}${RESET}` : '';
+    const portStr  = a.mcp_transport === 'stdio' ? ` ${DIM}stdio${RESET}` : a.port ? ` ${DIM}:${a.port}${RESET}` : '';
     const memStr   = a.memory !== 'none' ? ` ${CYAN}[${a.memory}]${RESET}` : '';
     const tags     = a.tags.length ? `  ${DIM}tags: ${a.tags.join(', ')}${RESET}` : '';
 
@@ -367,7 +368,7 @@ function showAgent(args) {
   console.log(`${BOLD}Runtime:${RESET}     ${agent.runtime}`);
   console.log(`${BOLD}Level:${RESET}       ${level}`);
   console.log(`${BOLD}Memory:${RESET}      ${agent.memory}`);
-  console.log(`${BOLD}MCP:${RESET}         ${agent.mcp_compatible ? GREEN + 'yes' + RESET + (agent.port ? ` (port ${agent.port})` : '') : DIM + 'no' + RESET}`);
+  console.log(`${BOLD}MCP:${RESET}         ${agent.mcp_compatible ? GREEN + 'yes' + RESET + (agent.mcp_transport === 'stdio' ? ' (stdio)' : agent.port ? ` (port ${agent.port})` : '') : DIM + 'no' + RESET}`);
   if (agent.health_check) console.log(`${BOLD}Health:${RESET}      ${agent.health_check}`);
   if (agent.env_vars.length) console.log(`${BOLD}Env vars:${RESET}    ${agent.env_vars.join(', ')}`);
   if (agent.tags.length)     console.log(`${BOLD}Tags:${RESET}        ${agent.tags.join(', ')}`);

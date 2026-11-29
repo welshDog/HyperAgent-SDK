@@ -506,10 +506,12 @@ function toggleTag(t) {
 }
 
 // ── Render: card ─────────────────────────────────────────────────────────────
+const mcpWhere = a => a.mcp_transport === 'stdio' ? 'stdio' : `port ${a.port}`;
+
 function cardHtml(a) {
   const inCl  = S.cluster.some(c => c.name === a.name);
   const isSel = S.sel?.name === a.name;
-  const mcpCp = a.mcp_compatible ? `<span class="cp cp-mcp" title="MCP">⚡ :${a.port}</span>` : '';
+  const mcpCp = a.mcp_compatible ? `<span class="cp cp-mcp" title="MCP">⚡ ${mcpWhere(a)}</span>` : '';
   const memCp = a.memory !== 'none' ? `<span class="cp cp-mem">${a.memory==='redis'?'🔴':'🐘'} ${esc(a.memory)}</span>` : '';
   const lvlCp = a.course_level ? `<span class="cp cp-dim">L${a.course_level}</span>` : '';
   const bgs   = a.badges.length ? `<div class="card-badges">${a.badges.map(badgeHtml).join('')}</div>` : '';
@@ -555,7 +557,7 @@ function memDot(name) {
 }
 
 function renderDetail(a) {
-  const mcp = a.mcp_compatible ? `✓ port ${a.port}` : '✗';
+  const mcp = a.mcp_compatible ? `✓ ${mcpWhere(a)}` : '✗';
   const lvl = a.course_level  ? `L${a.course_level} — ${LEVELS[a.course_level]||''}` : '—';
   const inCl = S.cluster.some(c => c.name === a.name);
 
@@ -614,7 +616,7 @@ function findAgent(name) { return (S.reg?.agents||[]).find(a=>a.name===name)||{}
 function makeDocs(a) {
   if (!a || !a.name) return '';
   const badgeStr = a.badges.map(b=>BADGE_DEF[b]?.label||b).join(' · ');
-  const mcp      = a.mcp_compatible ? `✓ (port ${a.port})` : '✗';
+  const mcp      = a.mcp_compatible ? `✓ (${mcpWhere(a)})` : '✗';
   const tools    = (a.tools||[]).map(t=>`- \`${t.name}\`: ${t.description}`).join('\n');
   return `## ${a.display_name||a.name} v${a.version}
 

@@ -22,6 +22,8 @@ jobs:
         run: npm test
       - name: Validate templates
         run: npm run test:templates && npm run test:strict
+      - name: Run the scaffolded MCP starter end to end
+        run: npm run test:mcp-smoke
 
   docker-smoke:
     name: Docker graduate bundle smoke tests
