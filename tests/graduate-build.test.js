@@ -92,7 +92,15 @@ test('bundle configures runtime-specific HTTP health checks for MCP agents', asy
   assert.match(compose, /- "deno"\n\s+- "eval"/)
   assert.match(compose, /- "--allow-net=127\.0\.0\.1"/)
   assert.match(compose, /HEALTH_PORT=13700/)
+  assert.match(compose, /HOST=0\.0\.0\.0/)
   assert.match(compose, /start_period/)
+})
+
+test('bundle refuses a stdio MCP agent with a clear message', async (t) => {
+  const fixture = await makeFixture(t)
+  const manifestPath = path.join(fixture.root, 'a1a', 'manifest.json')
+  await fsp.writeFile(manifestPath, JSON.stringify({ ...manifest('a1a'), mcp_compatible: true, mcp_transport: 'stdio' }))
+  await assert.rejects(buildGraduateBundle(fixture), /'a1a' uses the stdio MCP transport/)
 })
 
 test('bundle uses Dockerfile inside build context and excludes secrets', async (t) => {

@@ -128,6 +128,23 @@ const result = await awardFromCourse({
 
 ---
 
+## 🔌 MCP Transports (spec v0.5.0+)
+
+An MCP agent says how clients reach it with `mcp_transport`:
+
+| Value | Meaning | `port` |
+|---|---|---|
+| `http` (default) | Listens on a port. The `mcp` starter serves `http://127.0.0.1:3200/mcp` | Required |
+| `stdio` | The MCP client starts it as a local process | Not needed |
+
+```json
+{ "mcp_compatible": true, "mcp_transport": "stdio" }
+```
+
+`graduate build` refuses stdio agents, because they cannot run as a Compose service.
+
+---
+
 ## ⛓️ Web3 / dNFT Agents (spec v0.4.0+)
 
 Agents that touch the chain — minting, evolving, or reading **dynamic NFTs** (the

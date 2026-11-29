@@ -8,10 +8,18 @@ Format: [Semantic Versioning](https://semver.org/) — `feat:` `fix:` `docs:` `c
 
 ## [Unreleased]
 
+---
+
+## [0.5.0] — November 29, 2026
+
 ### feat
+- **stdio MCP agents** — new optional `mcp_transport` field (`http` | `stdio`, default `http`). `port` is no longer required for `mcp_compatible: true` stdio agents. Existing manifests keep their meaning. Validators holding an older copy of the spec reject the new field.
+- `graduate build` refuses stdio agents with a clear message.
 - **`registry build` accepts multiple paths** — `hyper-agent registry build <repoA> <repoB> ...` builds one ecosystem registry spanning agent repos. Each path is either an agent dir (has `manifest.json`) or a parent dir to scan. Deduped. Enables a single cross-repo registry for The Hyper Merge.
 
 ### fix
+- **MCP starter could not start** — it called `createServer`, which `@modelcontextprotocol/sdk` does not export. It now uses `McpServer` over Streamable HTTP at `/mcp`, listens on `127.0.0.1` unless `HOST` is set (generated bundles set `HOST=0.0.0.0`), and refuses foreign browser origins.
+- CI now scaffolds, installs and calls the MCP starter.
 - **Phantom-path bug in `registry build`** — the value of `--out <file>` leaked into the positional path list (harmless under the old single-path code, but broke once multi-path scanning was added). Added a `positionalArgs()` helper that mirrors `parseArgs` flag-value consumption.
 
 ### chore

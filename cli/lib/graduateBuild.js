@@ -166,6 +166,10 @@ async function buildGraduateBundle({ clusterPath, outDir, strict }) {
     const manifest = validated.manifest
     if (manifest.name !== agentName) throw new Error(`cluster agent name '${agentName}' does not match manifest.name '${manifest.name}'`)
 
+    if (manifest.mcp_compatible && manifest.mcp_transport === 'stdio') {
+      throw new Error(`agent '${agentName}' uses the stdio MCP transport, which cannot run as a Compose service; leave it out of the cluster`)
+    }
+
     const entrypointPath = path.resolve(agentDir, manifest.entrypoint)
     if (!isWithin(agentDir, entrypointPath)) {
       throw new Error(`entrypoint for agent '${agentName}' must stay within the agent directory`)
@@ -195,6 +199,7 @@ async function buildGraduateBundle({ clusterPath, outDir, strict }) {
     const env = [`AGENT_ID=${agentName}`]
     if (manifest.mcp_compatible) {
       env.push(`PORT=${manifest.port}`)
+      env.push('HOST=0.0.0.0')
       env.push(`HEALTH_PORT=${manifest.port + 10000}`)
     }
     if (memory === 'redis') env.push('REDIS_URL=redis://redis:6379')
