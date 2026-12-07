@@ -28,39 +28,12 @@
 
 ---
 
-## 📂 Key Files
-
-```
-hyper-agent-spec.json           — THE contract (agent manifest schema)
-package.json                    — npm package config
-cli/                            — graduate build + trigger CLI ✅ IMPLEMENTED
-cli/commands/graduate.js        — graduate build + trigger entry point
-cli/lib/graduateBuild.js        — build logic (generates docker-compose + manifests)
-cli/lib/yaml.js                 — YAML helper
-types/                          — TypeScript types
-templates/                      — agent scaffold templates
-.agents/                        — agent manifests
-CLAUDE_CONTEXT.md               — extended SDK context
-AGENT_SYNC_NOTES.md             — sync notes between repos
-```
+More context: `CLAUDE_CONTEXT.md` (extended SDK context) · `AGENT_SYNC_NOTES.md` (sync notes between repos).
 
 ---
 
 ## ⚡ Graduate Build — IMPLEMENTED ✅
 
-```bash
-hyper-agent graduate build <cluster.json> --out <dir> [--strict] [--json]
-hyper-agent graduate trigger <discord_id> [--tokens 500] [--json]
-```
-
-Build output:
-```
-out/
-  docker-compose.agents.yml
-  README.md
-  Dockerfile.<agent-name>
-  agents/<agent-name>/manifest.json
-```
 
 > Status: **IMPLEMENTED ✅** — `cli/commands/graduate.js` + `cli/lib/graduateBuild.js`,
 > covered by `tests/graduate-build.test.js` (3 tests green). Designed May 15, shipped since.
